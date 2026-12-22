@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>АИС «Библиотека» — Экзамен №1</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>📚 АИС «Библиотека»</h1>
+            <small class="muted">Справочник предметной области и аналитические выборки</small>
+        </div>
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('queries', this)">🔍 Выборки (Отчёты)</button>
+            <button class="tab-btn" onclick="switchTab('loans', this)">🔄 Выдача / Возврат</button>
+            <button class="tab-btn" onclick="switchTab('books', this)">📖 Книги</button>
+            <button class="tab-btn" onclick="switchTab('readers', this)">👤 Читатели</button>
+            <button class="tab-btn" onclick="switchTab('schema', this)">🗂 Схема БД</button>
+            <button class="tab-btn btn-outline" onclick="resetDemoData()">↺ Сброс</button>
+        </div>
+    </header>
+
+    <!-- 1. ВЫБОРКИ -->
+    <div id="queries" class="section active">
+        <div class="query-grid">
+            <div class="card">
+                <h2>1. Книга с макс. числом экземпляров «на полках»</h2>
+                <div id="q1-result"></div>
+            </div>
+            <div class="card">
+                <h2>2. Читатели с задолженностью более 4 месяцев</h2>
+                <div id="q2-result"></div>
+            </div>
+            <div class="card">
+                <h2>3. Наиболее популярная книга весной 2025 года</h2>
+                <div id="q3-result"></div>
+            </div>
+            <div class="card">
+                <h2>4. Читатели с книгами на руках на сумму &gt; 1000 руб.</h2>
+                <div id="q4-result"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. ВЫДАЧА / ВОЗВРАТ -->
+    <div id="loans" class="section">
+        <div class="card">
+            <h2>Оформить выдачу книги</h2>
+            <form onsubmit="addLoan(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Читатель (активные)</label>
+                        <select id="loan-reader" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Книга (в наличии)</label>
+                        <select id="loan-book" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Дата выдачи</label>
+                        <input type="date" id="loan-date" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn">Выдать книгу</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Журнал выдачи и сдачи</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Читатель (Билет)</th>
+                            <th>Книга</th>
+                            <th>Цена</th>
+                            <th>Дата выдачи</th>
+                            <th>Дата сдачи</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody id="loans-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. КНИГИ -->
+    <div id="books" class="section">
+        <div class="card">
+            <h2>Добавить книгу</h2>
+            <form onsubmit="addBook(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Автор</label>
+                        <input type="text" id="book-author" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Название</label>
+                        <input type="text" id="book-title" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Год издания</label>
+                        <input type="number" id="book-year" value="2024" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Цена (руб.)</label>
+                        <input type="number" id="book-price" min="1" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Экземпляров</label>
+                        <input type="number" id="book-copies" min="1" value="5" required>
+                    </div>
+                </div>
+                <div class="form-group mb-12">
+                    <label>Краткая аннотация</label>
+                    <input type="text" id="book-annotation">
+                </div>
+                <button type="submit" class="btn">Добавить</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Каталог книг</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Автор</th>
+                            <th>Название</th>
+                            <th>Год</th>
+                            <th>Цена</th>
+                            <th>Всего / На полке</th>
+                            <th>Аннотация</th>
+                        </tr>
+                    </thead>
+                    <tbody id="books-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. ЧИТАТЕЛИ -->
+    <div id="readers" class="section">
+        <div class="card">
+            <h2>Регистрация читателя</h2>
+            <form onsubmit="addReader(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>№ читательского билета</label>
+                        <input type="number" id="reader-card" required>
+                    </div>
+                    <div class="form-group">
+                        <label>ФИО читателя</label>
+                        <input type="text" id="reader-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Адрес</label>
+                        <input type="text" id="reader-address" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон</label>
+                        <input type="text" id="reader-phone" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn">Зарегистрировать</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Список читателей</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>№ билета</th>
+                            <th>ФИО</th>
+                            <th>Адрес</th>
+                            <th>Телефон</th>
+                            <th>Статус</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody id="readers-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. СХЕМА БД -->
+    
+
+<script src="app.js"></script>
+</body>
+</html>

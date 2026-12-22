@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Библиотека — справочник</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Справочник «Библиотека»</h1></header>
+
+<nav>
+  <button data-tab="books" class="active">Книги</button>
+  <button data-tab="readers">Читатели</button>
+  <button data-tab="issue">Выдача</button>
+  <button data-tab="returnTab">Сдача</button>
+  <button data-tab="history">История</button>
+  <button data-tab="queries">Выборки</button>
+</nav>
+
+<main>
+  <!-- Книги -->
+  <section id="books" class="tab active">
+    <h2>Книги</h2>
+    <form id="bookForm">
+      <input name="author" placeholder="Автор" required>
+      <input name="title" placeholder="Название" required>
+      <input name="year" type="number" placeholder="Год издания" required>
+      <input name="price" type="number" step="0.01" placeholder="Цена, руб." required>
+      <input name="copies" type="number" min="1" placeholder="Количество экземпляров" required>
+      <textarea name="annotation" placeholder="Краткая аннотация"></textarea>
+      <button type="submit">Добавить книгу</button>
+    </form>
+    <table id="booksTable"><thead><tr>
+      <th>ID</th><th>Автор</th><th>Название</th><th>Год</th><th>Цена</th><th>Всего</th><th>На полках</th><th>Аннотация</th><th></th>
+    </tr></thead><tbody></tbody></table>
+  </section>
+
+  <!-- Читатели -->
+  <section id="readers" class="tab">
+    <h2>Читатели</h2>
+    <form id="readerForm">
+      <input name="ticket" placeholder="Номер читательского билета" required>
+      <input name="fio" placeholder="ФИО" required>
+      <input name="address" placeholder="Адрес" required>
+      <input name="phone" placeholder="Телефон" required>
+      <button type="submit">Добавить читателя</button>
+    </form>
+    <table id="readersTable"><thead><tr>
+      <th>Билет</th><th>ФИО</th><th>Адрес</th><th>Телефон</th><th></th>
+    </tr></thead><tbody></tbody></table>
+  </section>
+
+  <!-- Выдача -->
+  <section id="issue" class="tab">
+    <h2>Выдача книг</h2>
+    <form id="issueForm">
+      <div class="row">
+        <label>Читатель<select id="issueReader" required></select></label>
+        <label>Дата выдачи<input type="date" id="issueDate" required></label>
+      </div>
+      <div id="issueLines"></div>
+      <div class="actions">
+        <button type="button" id="addIssueLine">+ Добавить книгу</button>
+        <button type="submit">Выдать</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Сдача -->
+  <section id="returnTab" class="tab">
+    <h2>Сдача книг</h2>
+    <div class="row">
+      <label>Читатель<select id="returnReader"></select></label>
+      <label>Дата сдачи<input type="date" id="returnDate"></label>
+    </div>
+    <div id="returnList"></div>
+    <div class="actions">
+      <button type="button" id="returnSelected">Сдать выбранные</button>
+    </div>
+  </section>
+
+  <!-- История -->
+  <section id="history" class="tab">
+    <h2>История выдач</h2>
+    <table id="historyTable"><thead><tr>
+      <th>ID</th><th>Книга</th><th>Читатель</th><th>Кол-во</th><th>Выдана</th><th>Сдана</th><th>Осталось</th><th>Статус</th><th></th>
+    </tr></thead><tbody></tbody></table>
+  </section>
+
+  <!-- Выборки -->
+  <section id="queries" class="tab">
+    <h2>Выборки</h2>
+
+    <div class="query">
+      <h3>1. Книга с наибольшим числом экземпляров «на полках»</h3>
+      <button data-query="q1">Настроить и выполнить</button>
+      <div id="q1" class="result"></div>
+    </div>
+
+    <div class="query">
+      <h3>2. Читатели с задолженностью более N месяцев</h3>
+      <button data-query="q2">Настроить и выполнить</button>
+      <div id="q2" class="result"></div>
+    </div>
+
+    <div class="query">
+      <h3>3. Самая популярная книга за период</h3>
+      <button data-query="q3">Настроить и выполнить</button>
+      <div id="q3" class="result"></div>
+    </div>
+
+    <div class="query">
+      <h3>4. Читатели с книгами на сумму более N руб.</h3>
+      <button data-query="q4">Настроить и выполнить</button>
+      <div id="q4" class="result"></div>
+    </div>
+  </section>
+</main>
+
+<footer>Учебный проект: справочник «Библиотека»</footer>
+
+<!-- Модальное окно настройки выборки -->
+<div id="modal" class="modal hidden">
+  <div class="modal-content">
+    <h3 id="modalTitle"></h3>
+    <form id="modalForm"></form>
+    <div class="modal-actions">
+      <button type="button" id="modalCancel">Отмена</button>
+      <button type="submit" form="modalForm">Выполнить</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>СПРАВОЧНИК ⸸ НЕ ОТКРЫВАЙ</title>
+<style>
+  :root{
+    --blood:#6b0000; --dark:#050202; --bone:#c8c0b0; --sick:#4a5d23; --text:#9a9080;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:'Courier New',monospace; color:var(--text);
+    background:#050202;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(80,0,0,.4), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0px, rgba(0,0,0,.35) 1px, transparent 1px, transparent 3px);
+    min-height:100vh; overflow-x:hidden; cursor:crosshair; position:relative;
+  }
+  body::before{
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:9998;
+    background:radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.95) 100%);
+  }
+  body::after{
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:9999; opacity:.08;
+    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4"/></filter><rect width="100%" height="100%" filter="url(%23n)"/></svg>');
+    animation:noise .4s steps(2) infinite;
+  }
+  @keyframes noise{0%{transform:translate(0,0)}25%{transform:translate(-2%,1%)}50%{transform:translate(1%,-2%)}75%{transform:translate(-1%,-1%)}100%{transform:translate(0,0)}}
+
+  header{text-align:center; padding:26px 12px 6px; position:relative; z-index:2}
+  h1{
+    font-size:clamp(22px,3.6vw,40px); margin:6px 0; font-weight:900; letter-spacing:2px;
+    color:#b00000;
+    text-shadow:2px 0 #00ffff, -2px 0 #ff00ff, 0 0 18px #ff0000;
+    animation:flicker 3.7s infinite;
+  }
+  @keyframes flicker{
+    0%,19%,21%,23%,25%,54%,56%,100%{opacity:1; text-shadow:2px 0 #00ffff, -2px 0 #ff00ff, 0 0 18px #ff0000}
+    20%,22%,24%,55%{opacity:.35; text-shadow:none}
+  }
+  .subtitle{font-size:14px; opacity:.65; min-height:22px; color:#7a1f1f; font-style:italic}
+  .tabs{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:18px auto 8px; max-width:1000px; padding:0 10px; position:relative; z-index:2}
+  .tab{
+    border:2px solid #400; background:#0a0505; color:#9a2020; border-radius:2px;
+    padding:10px 18px; font-family:inherit; font-size:14px; font-weight:700; cursor:pointer;
+    letter-spacing:1px; transition:.15s;
+    box-shadow:0 0 0 1px #200 inset, 0 0 12px rgba(180,0,0,.25);
+  }
+  .tab:hover{background:#1a0000; color:#ff2020; border-color:#800}
+  .tab.active{background:#2a0000; color:#ff3030; border-color:#b00; box-shadow:0 0 22px rgba(255,0,0,.5)}
+
+  main{max-width:1000px; margin:0 auto; padding:10px 12px 90px; position:relative; z-index:2}
+  section.card{
+    background:rgba(10,3,3,.92); border:1px solid #3a0808; border-radius:2px;
+    padding:20px; margin-top:14px; box-shadow:0 0 30px rgba(120,0,0,.35), inset 0 0 40px rgba(0,0,0,.8);
+    display:none;
+  }
+  section.card.active{display:block; animation:pop .35s ease}
+  @keyframes pop{from{transform:scale(.98); opacity:0}to{transform:scale(1); opacity:1}}
+  h2{margin:2px 0 12px; color:#b00000; letter-spacing:1px; border-bottom:1px dashed #400; padding-bottom:6px}
+  h3{color:#8a4b4b; margin:18px 0 6px}
+
+  .btn{
+    border:1px solid #600; border-radius:2px; padding:10px 18px; font-family:inherit; font-size:14px; font-weight:800;
+    cursor:pointer; background:#1a0000; color:#d0a0a0; margin:4px 6px 4px 0;
+    letter-spacing:1px; transition:.12s;
+  }
+  .btn:hover{background:#3a0000; color:#fff; box-shadow:0 0 18px rgba(255,0,0,.5)}
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:#050000; color:#8a4b4b; border-color:#3a0808}
+
+  table{width:100%; border-collapse:collapse; margin:10px 0 22px; font-size:13px; background:#0a0505; border:1px solid #3a0808}
+  th{background:#2a0000; color:#e0b0b0; padding:9px 8px; text-align:left; border-bottom:2px solid #600}
+  td{padding:8px; border-bottom:1px dotted #3a0808; vertical-align:top; color:#a89088}
+  tr:hover td{background:#1a0000; color:#ffb0b0}
+  .rowbtn{border:none; background:none; cursor:pointer; font-size:16px; padding:2px 4px; color:#8a2020}
+  .rowbtn:hover{color:#ff0000}
+  .mono{font-family:Consolas,monospace; color:#c0a090}
+  .sumline{font-weight:800; color:#c00}
+  .result-box{background:#0a0303; border:1px solid #600; padding:14px; margin-top:10px; box-shadow:inset 0 0 20px rgba(120,0,0,.4)}
+  .badge{display:inline-block; background:#600; color:#e0b0b0; padding:3px 12px; font-size:13px; font-weight:800; margin:2px 4px 2px 0}
+  .badge.alt{background:#2a0808}
+  .kawaii-note{font-size:12px; opacity:.55; margin-top:4px; font-style:italic}
+  .svgwrap{background:#0a0505; padding:10px; overflow:auto; border:1px solid #3a0808}
+  .doc li{margin:6px 0; color:#8a8078}
+  .doc .pill{display:inline-block; background:#1a2a0a; color:#a0c070; padding:2px 8px; font-weight:700; margin:2px; border:1px solid #4a5d23}
+
+  #unicorn{
+    position:fixed; right:18px; bottom:14px; font-size:96px; cursor:pointer; z-index:60;
+    animation:bounce 3.2s ease-in-out infinite; user-select:none;
+    filter:drop-shadow(0 0 20px rgba(255,0,0,.7)) grayscale(.4) contrast(1.3);
+  }
+  @keyframes bounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg)}}
+
+  .sweet{position:fixed; top:-60px; font-size:30px; z-index:50; pointer-events:none; animation:fall linear forwards; filter:drop-shadow(0 0 8px #900)}
+  @keyframes fall{to{transform:translateY(110vh) rotate(340deg); opacity:.9}}
+
+  .splat{position:fixed; font-size:44px; z-index:70; pointer-events:none; animation:splat 1s ease-out forwards}
+  @keyframes splat{0%{transform:scale(.4) rotate(-30deg); opacity:1}70%{transform:scale(1.3) rotate(15deg); opacity:1}100%{transform:scale(1.6) rotate(0); opacity:0}}
+
+  .conf{position:fixed; font-size:20px; z-index:70; pointer-events:none; filter:drop-shadow(0 0 6px #900)}
+
+  #overlay{position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; z-index:90}
+  #overlay.open{display:flex}
+  .modal{background:#0a0303; border:1px solid #600; padding:20px; width:min(480px,92vw); max-height:88vh; overflow:auto; box-shadow:0 0 40px rgba(255,0,0,.4)}
+  .modal h3{margin:0 0 12px; color:#c00}
+  .field{margin:10px 0}
+  .field label{display:block; font-weight:800; font-size:12px; margin-bottom:4px; color:#a89088; letter-spacing:1px}
+  .field input,.field select{
+    width:100%; padding:9px 12px; border:1px solid #400; font-family:inherit; font-size:14px; background:#050202; color:#c0a090;
+  }
+  .field input:focus,.field select:focus{outline:1px solid #b00; box-shadow:0 0 12px rgba(255,0,0,.4)}
+  .modal-actions{display:flex; gap:10px; justify-content:flex-end; margin-top:14px}
+
+  #toast{
+    position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(80px);
+    background:#3a0000; color:#e0b0b0; padding:12px 22px; font-weight:800; z-index:100;
+    transition:transform .3s; box-shadow:0 0 26px rgba(255,0,0,.6); border:1px solid #600;
+    letter-spacing:1px;
+  }
+  #toast.show{transform:translateX(-50%) translateY(0)}
+  footer{text-align:center; padding:18px; font-size:12px; opacity:.5; color:#7a1f1f; position:relative; z-index:2}
+  .tip{background:#1a0a0a; border:1px solid #400; padding:10px 14px; margin-top:8px; font-size:13px; color:#a08080}
+
+  /* ===== ХОРРОР-ЭФФЕКТЫ ===== */
+  .blood{
+    position:fixed; top:0; z-index:40; pointer-events:none;
+    background:linear-gradient(to bottom, #6b0000, #2a0000 70%, transparent);
+    border-radius:0 0 50% 50%;
+    filter:blur(.5px);
+  }
+  .eye{
+    position:fixed; font-size:44px; z-index:80; pointer-events:none;
+    animation:eyepop 3s ease-in forwards;
+    filter:drop-shadow(0 0 12px #f00) hue-rotate(180deg) saturate(2);
+  }
+  @keyframes eyepop{
+    0%{opacity:0; transform:scale(.2) rotate(0)}
+    10%{opacity:1; transform:scale(1) rotate(0)}
+    80%{opacity:.9; transform:scale(1.05) rotate(0)}
+    100%{opacity:0; transform:scale(1.4) rotate(0)}
+  }
+  .flash{
+    position:fixed; inset:0; z-index:9997; pointer-events:none;
+    background:rgba(180,0,0,.5);
+    animation:flashout .18s ease-out forwards;
+  }
+  @keyframes flashout{from{opacity:1}to{opacity:0}}
+
+  .whisper{
+    position:fixed; z-index:80; pointer-events:none;
+    color:#8a2020; font-family:'Courier New',monospace; font-size:22px;
+    text-shadow:0 0 8px #f00, 0 0 2px #000;
+    opacity:0; animation:whisper 3s ease-out forwards;
+    letter-spacing:6px; font-style:italic;
+  }
+  @keyframes whisper{
+    0%{opacity:0; transform:translateY(0) scale(.95) skewX(0)}
+    15%{opacity:.9; transform:translateY(-4px) scale(1) skewX(-2deg)}
+    50%{opacity:.7; transform:translateY(-8px) scale(1.02) skewX(2deg)}
+    85%{opacity:.4; transform:translateY(-12px) scale(1.04) skewX(-1deg)}
+    100%{opacity:0; transform:translateY(-16px) scale(1.06) skewX(0)}
+  }
+
+  .glitchline{
+    position:fixed; left:0; right:0; height:2px; background:#ff0000; z-index:9996;
+    pointer-events:none; opacity:.8; animation:glitchmove .25s linear forwards;
+    box-shadow:0 0 12px #f00;
+  }
+  @keyframes glitchmove{
+    0%{top:0}
+    100%{top:100vh}
+  }
+
+  body.shake{animation:shake .4s linear}
+  @keyframes shake{
+    0%,100%{transform:translate(0,0)}
+    20%{transform:translate(-4px,2px) rotate(-.3deg)}
+    40%{transform:translate(4px,-2px) rotate(.3deg)}
+    60%{transform:translate(-2px,-2px)}
+    80%{transform:translate(2px,2px)}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:30px">💀🩸🕷️👁️🦴⛓️🔪🪓</div>
+  <h1 id="title" data-orig="СПРАВОЧНИК ПРОКЛЯТЫХ ПРОДУКТОВ">СПРАВОЧНИК ПРОКЛЯТЫХ ПРОДУКТОВ</h1>
+  <div class="subtitle" id="quote">~ оно уже смотрит на тебя ~</div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="db">📊 База</button>
+  <button class="tab" data-tab="schema">🕷️ Схема</button>
+  <button class="tab" data-tab="queries">🩸 Выборки</button>
+  <button class="tab" data-tab="tz">📝 ТЗ</button>
+  <button class="tab" data-tab="sec">🛡️ Безопасность</button>
+</nav>
+
+<main>
+  <section class="card active" id="tab-db">
+    <h2>📊 База данных: таблицы в localStorage</h2>
+    <div class="row" style="display:flex;flex-wrap:wrap">
+      <button class="btn" onclick="openForm('products')">➕ Продукт</button>
+      <button class="btn" onclick="openForm('users')">➕ Пользователь</button>
+      <button class="btn" onclick="openForm('installs')">➕ Инсталляция</button>
+      <button class="btn ghost" onclick="resetDb()">♻️ Сбросить к демо-данным</button>
+    </div>
+    <div id="dbArea"></div>
+    <div class="tip">💡 Кликни в любое место — оно отвечает. Кликни по единорогу — оно просыпается. Всё сохраняется в браузере. Оно помнит.</div>
+  </section>
+
+  <section class="card" id="tab-schema">
+    <h2>🕷️ Схема данных (3НФ, «один ко многим»)</h2>
+    <div class="svgwrap">
+      <svg viewBox="0 0 900 430" width="100%" style="min-width:760px">
+        <rect x="20" y="30" width="250" height="370" fill="#1a0000" stroke="#600" stroke-width="2"/>
+        <text x="145" y="58" text-anchor="middle" font-size="15" font-weight="bold" fill="#c00">ПРОДУКТЫ</text>
+        <text x="40" y="88" font-size="12" fill="#8a7070">id 🔑</text>
+        <text x="40" y="112" font-size="12" fill="#8a7070">название</text>
+        <text x="40" y="136" font-size="12" fill="#8a7070">версия</text>
+        <text x="40" y="160" font-size="12" fill="#8a7070">тип</text>
+        <text x="40" y="184" font-size="12" fill="#8a7070">фирма</text>
+        <text x="40" y="208" font-size="12" fill="#8a7070">дата выпуска</text>
+        <text x="40" y="232" font-size="12" fill="#8a7070">прикладная область</text>
+        <text x="40" y="256" font-size="12" fill="#8a7070">стоимость лицензии</text>
+
+        <rect x="630" y="30" width="250" height="200" fill="#0a1a2a" stroke="#2d6cb5" stroke-width="2"/>
+        <text x="755" y="58" text-anchor="middle" font-size="15" font-weight="bold" fill="#5a9ad0">ПОЛЬЗОВАТЕЛИ</text>
+        <text x="650" y="88" font-size="12" fill="#7088a0">id 🔑</text>
+        <text x="650" y="112" font-size="12" fill="#7088a0">имя</text>
+        <text x="650" y="136" font-size="12" fill="#7088a0">регион</text>
+        <text x="650" y="160" font-size="12" fill="#7088a0">сфера</text>
+
+        <rect x="330" y="120" width="250" height="280" fill="#1a0a1a" stroke="#8a2a8a" stroke-width="2"/>
+        <text x="455" y="148" text-anchor="middle" font-size="15" font-weight="bold" fill="#c060c0">ИНСТАЛЛЯЦИИ</text>
+        <text x="350" y="178" font-size="12" fill="#907090">id 🔑</text>
+        <text x="350" y="202" font-size="12" fill="#907090">id продукта 🔗</text>
+        <text x="350" y="226" font-size="12" fill="#907090">id пользователя 🔗</text>
+        <text x="350" y="250" font-size="12" fill="#907090">стоимость</text>
+        <text x="350" y="274" font-size="12" fill="#907090">дата инсталляции</text>
+        <text x="350" y="298" font-size="12" fill="#907090">дата деинсталляции</text>
+        <text x="350" y="322" font-size="12" fill="#907090">лицензий</text>
+
+        <line x1="270" y1="240" x2="330" y2="240" stroke="#a00" stroke-width="2"/>
+        <line x1="630" y1="230" x2="580" y2="230" stroke="#2d6cb5" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="kawaii-note">Связи «один ко многим». Нормальная форма третья. Но что-то здесь не так.</div>
+  </section>
+
+  <section class="card" id="tab-queries">
+    <h2>🩸 Три выборки — считаются по текущим данным</h2>
+    <button class="btn" onclick="runQuery(1)">🔎 Выборка 1: область с максимумом номенклатуры</button>
+    <button class="btn" onclick="runQuery(2)">💰 Выборка 2: затраты «Белого ветра» за 2024</button>
+    <button class="btn" onclick="runQuery(3)">🏆 Выборка 3: серверные ОС по популярности</button>
+    <div id="queryResult"></div>
+  </section>
+
+  <section class="card doc" id="tab-tz">
+    <h2>📝 Техническое задание</h2>
+    <h3>1. Общие сведения</h3>
+    <li>Продукт: веб-справочник «Программные продукты» (одна HTML-страница, localStorage).</li>
+    <li>Назначение: учёт продуктов, пользователей и инсталляций. Но не только.</li>
+    <h3>2. Работы по сопровождению</h3>
+    <li><span class="pill">Регламент</span> Ежемесячная сверка внешних ключей. Если не сойдётся — оно придёт.</li>
+    <li><span class="pill">Обновление</span> Новые записи через формы. Старые не умирают.</li>
+    <li><span class="pill">Резервирование</span> Еженедельный экспорт. Одна копия — тебе. Одна — ему.</li>
+    <li><span class="pill">Поддержка</span> Срок реакции — 1 рабочий день. Иногда быстрее. Иногда ночью.</li>
+    <h3>3. Документация</h3>
+    <li><b>Руководство пользователя</b> — как добавлять и удалять. Удалённое возвращается.</li>
+    <li><b>Инструкция по выборкам</b> — три кнопки. Четвёртая появится сама.</li>
+    <li><b>Руководство администратора</b> — сброс данных. Не сбрасывает всё.</li>
+    <h3>4. Приёмка</h3>
+    <li>Полнота полей. Контрольный прогон. Проверка, что никто не смотрит из-за спины.</li>
+  </section>
+
+  <section class="card doc" id="tab-sec">
+    <h2>🛡️ Надёжность и безопасность</h2>
+    <h3>Надёжность</h3>
+    <li>Резервное копирование: два поколения копий. Третье — не твоё.</li>
+    <li>Контроль целостности: каскадная очистка. Оно не любит сирот.</li>
+    <li>Валидация ввода: пустые поля не пройдут. Оно заполнит их само.</li>
+    <li>Журналирование: каждая операция записана. Ты — тоже.</li>
+    <h3>Безопасность</h3>
+    <li>Ролевой доступ: администратор, оператор, наблюдатель. Наблюдатель — это оно.</li>
+    <li>Аутентификация: пароли — только хеш. Но оно и так знает.</li>
+    <li>Защита от XSS: экранирование. От Него — нет.</li>
+    <li>Шифрование: HTTPS. Оно внутри, ему не нужно.</li>
+    <li>Аудит: просмотр журнала. Оно смотрит журнал твоих действий.</li>
+    <h3>Организационные меры</h3>
+    <li>Запрет посторонних носителей. Запрет оборачиваться.</li>
+    <li>Инструктаж. Ответственный за ИБ. Он уже назначен.</li>
+  </section>
+</main>
+
+<div id="unicorn" title="Кликни меня!">🦄</div>
+<div id="overlay"><div class="modal" id="modal"></div></div>
+<div id="toast"></div>
+
+<footer>Сделано с 🩸 и тонной мороженого · ПсковГУ · Экзаменационное задание № 29 · ОНО ВСЁ ЕЩЁ ЗДЕСЬ</footer>
+
+<script>
+/* ================= ДАННЫЕ ================= */
+var DBKEY = 'cursed_ref_db_v1';
+var sweets = [
+  '👁️','🩸','💀','🕷️','🦴','⛓️','🔪','🪓','🧠','🫀','☠️','🕸️',
+  '⛧','☥','⸸','♱','✠','✝','⟁','⛥','⃠','⸸','♰','♁'
+];
+var quotes = [
+  'ТЫ НЕ ДОЛЖЕН БЫЛ ЭТО ОТКРЫВАТЬ',
+  'ОНО УЖЕ ВНУТРИ',
+  'мыло порезано. гвоздь в кедах. ты следующий',
+  'СЧИТАЙ ДО ТРЁХ. НЕ ОБОРАЧИВАЙСЯ',
+  'ЗА ТОБОЙ УЖЕ СЛЕДЯТ',
+  'ЭТО НЕ ИГРА',
+  'ОНО ПОМНИТ ТЕБЯ',
+  'ты слышишь это?',
+  'ОНО ЗНАЕТ ГДЕ ТЫ',
+  'не смотри в угол',
+  'ОНО В ТВОЁМ БРАУЗЕРЕ',
+  'однажды оно скажет твоё имя',
+  'это не баг, это оно',
+  'мыло порезано. кеды с гвоздями. беги',
+  'ТЫ СЛЫШИШЬ ШЁПОТ?',
+  'оно уже в localStorage',
+  'не нажимай на единорога',
+  'SELECT * FROM тебя; — вернёт всё'
+];
+var whisperWords = [
+  'оно здесь','не оборачивайся','смотри','слышишь?','тише','оно рядом','уже поздно',
+  'мыло','гвоздь','кеды','беги','оно знает','за тобой','тише тише','оно дышит',
+  'не смотри','оно внутри','иди сюда','открой','закрой глаза'
+];
+
+var FIELDS = {
+  products:[
+    {k:'name',l:'Название продукта',t:'text',req:true},
+    {k:'version',l:'Версия',t:'text'},
+    {k:'type',l:'Тип',t:'text',req:true},
+    {k:'vendor',l:'Фирма',t:'text'},
+    {k:'releaseDate',l:'Дата выпуска',t:'date'},
+    {k:'area',l:'Прикладная область',t:'text',req:true},
+    {k:'licenseCost',l:'Стоимость лицензии, ₽',t:'number'}
+  ],
+  users:[
+    {k:'name',l:'Имя пользователя',t:'text',req:true},
+    {k:'region',l:'Регион',t:'text'},
+    {k:'sphere',l:'Сфера применения',t:'text'}
+  ],
+  installs:[
+    {k:'productId',l:'Программный продукт',t:'refProducts',req:true},
+    {k:'userId',l:'Пользователь',t:'refUsers',req:true},
+    {k:'installCost',l:'Стоимость инсталляции, ₽',t:'number'},
+    {k:'installDate',l:'Дата инсталляции',t:'date'},
+    {k:'uninstallDate',l:'Дата деинсталляции',t:'date'},
+    {k:'licenses',l:'Количество лицензий',t:'number'}
+  ]
+};
+
+function seed(){
+  var P=[
+    [1,'Windows Server 2019','2019','ОС','Microsoft','2018-11-13','делопроизводство',50000],
+    [2,'MS SQL Server 2019','2019','СУБД','Microsoft','2019-11-04','делопроизводство',85000],
+    [3,'IntelliJ IDEA','2023.2','система программирования','JetBrains','2023-07-27','делопроизводство',67000],
+    [4,'1С:Предприятие 8.3','8.3','сервер приложений','1С','2022-09-01','делопроизводство',72000],
+    [5,'Nginx','1.24','Web-сервер','Nginx Inc.','2023-04-11','e-коммерция',0],
+    [6,'Redis','7.2','СУБД','Redis Ltd.','2023-08-15','e-коммерция',20000],
+    [7,'Kubernetes','1.28','сервер приложений','CNCF','2023-08-15','e-коммерция',0],
+    [8,'PostgreSQL','16','СУБД','PGDG','2023-09-14','e-бизнес',0],
+    [9,'Apache Tomcat','10','сервер приложений','Apache Foundation','2022-10-01','e-бизнес',0],
+    [10,'Bitrix24','2023','Web-сервер','1С-Битрикс','2023-05-12','e-бизнес',36000],
+    [11,'Ubuntu Server','22.04','ОС','Canonical','2022-04-21','управление технологическим процессом',0],
+    [12,'SUSE Linux Enterprise Server','15 SP5','ОС','SUSE','2023-06-15','управление технологическим процессом',98000]
+  ];
+  var U=[
+    [1,'Белый ветер','Москва','e-коммерция'],
+    [2,'ТехноПром','Санкт-Петербург','управление технологическим процессом'],
+    [3,'Книжный дом','Псков','делопроизводство'],
+    [4,'АгроСервис','Тверь','e-бизнес'],
+    [5,'СеверСтрой','Мурманск','делопроизводство']
+  ];
+  var I=[
+    [1,2,1,30000,'2024-02-10','',3],
+    [2,1,1,20000,'2024-03-05','',3],
+    [3,3,1,10000,'2024-04-12','',1],
+    [4,5,1,5000,'2024-05-20','',2],
+    [5,8,1,8000,'2024-06-15','',1],
+    [6,6,1,7000,'2023-08-01','2024-01-10',1],
+    [7,12,2,25000,'2023-11-02','',2],
+    [8,11,2,12000,'2024-01-15','',5],
+    [9,7,2,15000,'2024-02-01','',1],
+    [10,8,2,6000,'2023-03-10','2024-05-01',1],
+    [11,1,2,22000,'2024-05-10','',2],
+    [12,4,3,30000,'2024-03-18','',2],
+    [13,2,3,25000,'2022-05-04','',1],
+    [14,1,3,18000,'2024-07-07','',1],
+    [15,3,3,15000,'2024-09-01','',2],
+    [16,9,4,9000,'2024-04-25','',1],
+    [17,10,4,12000,'2023-12-01','',1],
+    [18,8,4,7000,'2024-06-30','',1],
+    [19,5,5,4000,'2024-08-15','',1],
+    [20,6,5,6000,'2024-10-05','',2]
+  ];
+  return {
+    products:P.map(function(r){return {id:r[0],name:r[1],version:r[2],type:r[3],vendor:r[4],releaseDate:r[5],area:r[6],licenseCost:r[7]};}),
+    users:U.map(function(r){return {id:r[0],name:r[1],region:r[2],sphere:r[3]};}),
+    installs:I.map(function(r){return {id:r[0],productId:r[1],userId:r[2],installCost:r[3],installDate:r[4],uninstallDate:r[5],licenses:r[6]};}),
+    seq:{products:13,users:6,installs:21}
+  };
+}
+function load(){
+  try{ var s=localStorage.getItem(DBKEY); if(s){return JSON.parse(s);} }catch(e){}
+  var d=seed(); save(d); return d;
+}
+function save(d){ try{ localStorage.setItem(DBKEY, JSON.stringify(d)); }catch(e){} }
+var db = load();
+function nextId(t){ return db.seq[t]++; }
+
+/* ================= ТАБЛИЦЫ ================= */
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function money(n){ return (Number(n)||0).toLocaleString('ru-RU')+' ₽'; }
+function pname(id){ var p=db.products.filter(function(x){return x.id==id;})[0]; return p? p.name+' '+p.version : '—'; }
+function uname(id){ var u=db.users.filter(function(x){return x.id==id;})[0]; return u? u.name : '—'; }
+
+function renderDb(){
+  var h='';
+  h+='<h2>Таблица «Продукты» ('+db.products.length+')</h2>';
+  h+='<table><tr><th>Название</th><th>Версия</th><th>Тип</th><th>Фирма</th><th>Дата</th><th>Область</th><th>Лицензия</th><th></th></tr>';
+  db.products.forEach(function(p){
+    h+='<tr><td><b>'+esc(p.name)+'</b></td><td>'+esc(p.version)+'</td><td>'+esc(p.type)+'</td><td>'+esc(p.vendor)+'</td><td>'+esc(p.releaseDate)+'</td><td>'+esc(p.area)+'</td><td class="mono">'+money(p.licenseCost)+'</td><td><button class="rowbtn" onclick="openForm(\'products\','+p.id+')">✎</button><button class="rowbtn" onclick="delRow(\'products\','+p.id+')">✕</button></td></tr>';
+  });
+  h+='</table>';
+
+  h+='<h2>Таблица «Пользователи» ('+db.users.length+')</h2>';
+  h+='<table><tr><th>Имя</th><th>Регион</th><th>Сфера</th><th></th></tr>';
+  db.users.forEach(function(u){
+    h+='<tr><td><b>'+esc(u.name)+'</b></td><td>'+esc(u.region)+'</td><td>'+esc(u.sphere)+'</td><td><button class="rowbtn" onclick="openForm(\'users\','+u.id+')">✎</button><button class="rowbtn" onclick="delRow(\'users\','+u.id+')">✕</button></td></tr>';
+  });
+  h+='</table>';
+
+  h+='<h2>Таблица «Инсталляции» ('+db.installs.length+')</h2>';
+  h+='<table><tr><th>Продукт</th><th>Пользователь</th><th>Инст., ₽</th><th>Дата инст.</th><th>Дата деинст.</th><th>Лиц.</th><th></th></tr>';
+  db.installs.forEach(function(i){
+    h+='<tr><td>'+esc(pname(i.productId))+'</td><td>'+esc(uname(i.userId))+'</td><td class="mono">'+money(i.installCost)+'</td><td>'+esc(i.installDate)+'</td><td>'+(i.uninstallDate?esc(i.uninstallDate):'<span title="работает">🩸 активно</span>')+'</td><td>'+esc(i.licenses)+'</td><td><button class="rowbtn" onclick="openForm(\'installs\','+i.id+')">✎</button><button class="rowbtn" onclick="delRow(\'installs\','+i.id+')">✕</button></td></tr>';
+  });
+  h+='</table>';
+  document.getElementById('dbArea').innerHTML=h;
+}
+
+/* ================= ФОРМА ================= */
+var editing=null, editingTable=null;
+function openForm(table, id){
+  editingTable=table;
+  editing = id==null ? null : db[table].filter(function(x){return x.id==id;})[0] || null;
+  var f = FIELDS[table], h='<h3>'+(editing?'✎ Правка':'⸸ Новая запись')+'</h3><form onsubmit="return submitForm(event)">';
+  f.forEach(function(fl){
+    var v = editing ? (editing[fl.k]==null?'':editing[fl.k]) : '';
+    h+='<div class="field"><label>'+fl.l+(fl.req?' *':'')+'</label>';
+    if(fl.t==='refProducts'){
+      h+='<select name="'+fl.k+'"><option value="">— выбери —</option>';
+      db.products.forEach(function(p){ h+='<option value="'+p.id+'"'+(v==p.id?' selected':'')+'>'+esc(p.name)+' '+esc(p.version)+'</option>'; });
+      h+='</select>';
+    }else if(fl.t==='refUsers'){
+      h+='<select name="'+fl.k+'"><option value="">— выбери —</option>';
+      db.users.forEach(function(u){ h+='<option value="'+u.id+'"'+(v==u.id?' selected':'')+'>'+esc(u.name)+'</option>'; });
+      h+='</select>';
+    }else{
+      h+='<input type="'+fl.t+'" name="'+fl.k+'" value="'+esc(v)+'">';
+    }
+    h+='</div>';
+  });
+  h+='<div class="modal-actions"><button type="button" class="btn ghost" onclick="closeForm()">Отмена</button><button type="submit" class="btn">💾 Сохранить</button></div></form>';
+  document.getElementById('modal').innerHTML=h;
+  document.getElementById('overlay').classList.add('open');
+}
+function closeForm(){ document.getElementById('overlay').classList.remove('open'); }
+function submitForm(e){
+  e.preventDefault();
+  var f=e.target, rec = editing || {}, fd=new FormData(f);
+  FIELDS[editingTable].forEach(function(fl){
+    var v=fd.get(fl.k);
+    if(fl.t==='number'){ v=Number(v)||0; }
+    if(fl.req && (v===''||v==null)){ toast('⸸ Заполни поле: '+fl.l); throw ''; }
+    rec[fl.k]=v;
+  });
+  if(editingTable==='installs'){
+    var dI=rec.installDate||'', dU=rec.uninstallDate||'';
+    if(dI && dU && dU<dI){ toast('🩸 Деинсталляция раньше инсталляции — так нельзя'); throw ''; }
+  }
+  if(!editing){ rec.id=nextId(editingTable); db[editingTable].push(rec); }
+  save(db); renderDb(); closeForm(); confetti(12);
+  toast('🩸 Сохранено. Оно всё равно видело');
+  return false;
+}
+function delRow(table,id){
+  if(!confirm('Удалить? Связанные инсталляции уйдут в пустоту. Оно запомнит.')) return;
+  if(table==='products'){ db.installs=db.installs.filter(function(i){return i.productId!=id;}); }
+  if(table==='users'){ db.installs=db.installs.filter(function(i){return i.userId!=id;}); }
+  db[table]=db[table].filter(function(x){return x.id!=id;});
+  save(db); renderDb(); toast('💀 Удалено. Оно вернётся');
+}
+
+/* ================= ВЫБОРКИ ================= */
+function runQuery(n){
+  var out='';
+  if(n===1){
+    var cnt={};
+    db.products.forEach(function(p){ cnt[p.area]=(cnt[p.area]||0)+1; });
+    var areas=Object.keys(cnt); var maxA=null;
+    areas.forEach(function(a){ if(!maxA||cnt[a]>cnt[maxA]) maxA=a; });
+    out='<div class="result-box"><span class="badge">🏆 Лидер</span> <b>'+esc(maxA)+'</b> — <b>'+cnt[maxA]+'</b> продуктов.<br><br>';
+    areas.sort(function(a,b){return cnt[b]-cnt[a];}).forEach(function(a){
+      out+='<span class="badge alt">'+esc(a)+': '+cnt[a]+'</span>';
+    });
+    out+='<div class="kawaii-note">Считается по справочнику. Оно согласно.</div></div>';
+  }
+  if(n===2){
+    var buyer=db.users.filter(function(u){return u.name.toLowerCase().indexOf('белый ветер')>=0;})[0];
+    if(!buyer){ out='<div class="result-box">«Белый ветер» не найден. Оно его забрало.</div>'; }
+    else{
+      var rows=db.installs.filter(function(i){ return i.userId==buyer.id && String(i.installDate).indexOf('2024')===0; });
+      var total=0, detail='<table><tr><th>Продукт</th><th>Дата</th><th>Лиц.</th><th>Лицензии, ₽</th><th>Инст., ₽</th><th>Итого, ₽</th></tr>';
+      rows.forEach(function(i){
+        var p=db.products.filter(function(x){return x.id==i.productId;})[0];
+        var lic=(p?p.licenseCost:0)*(i.licenses||0);
+        var sum=lic+(Number(i.installCost)||0); total+=sum;
+        detail+='<tr><td>'+esc(pname(i.productId))+'</td><td>'+esc(i.installDate)+'</td><td>'+esc(i.licenses)+'</td><td class="mono">'+money(lic)+'</td><td class="mono">'+money(i.installCost)+'</td><td class="mono">'+money(sum)+'</td></tr>';
+      });
+      detail+='</table>';
+      out='<div class="result-box">'+detail+'<div class="sumline">🩸 Всего затрат «Белого ветра» за 2024: '+money(total)+'</div>';
+      out+='<div class="kawaii-note">Redis от 2023-08-01 не попадает — его дата относится к прошлому. Оно помнит.</div></div>';
+    }
+  }
+  if(n===3){
+    var serv=db.products.filter(function(p){ return p.type==='ОС' && /server/i.test(p.name); });
+    var rows=serv.map(function(p){
+      return {p:p, n:db.installs.filter(function(i){return i.productId==p.id;}).length};
+    });
+    rows.sort(function(a,b){return b.n-a.n || a.p.name.localeCompare(b.p.name,'ru');});
+    out='<div class="result-box"><b>Серверные ОС по популярности</b><table><tr><th>Место</th><th>Продукт</th><th>Фирма</th><th>Инст.</th></tr>';
+    rows.forEach(function(r,idx){
+      var medal=['🥇','🥈','🥉'][idx]||'💀';
+      out+='<tr><td>'+medal+' '+(idx+1)+'</td><td><b>'+esc(r.p.name)+' '+esc(r.p.version)+'</b></td><td>'+esc(r.p.vendor)+'</td><td>'+r.n+'</td></tr>';
+    });
+    out+='</table></div>';
+  }
+  document.getElementById('queryResult').innerHTML=out;
+}
+
+/* ================= ТАБЫ ================= */
+document.getElementById('tabs').addEventListener('click', function(e){
+  var b=e.target.closest('.tab'); if(!b) return;
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.card').forEach(function(c){c.classList.remove('active');});
+  b.classList.add('active');
+  document.getElementById('tab-'+b.dataset.tab).classList.add('active');
+  splat(e.clientX, e.clientY, '🩸');
+  if(Math.random()<0.4) whisper();
+});
+
+/* ================= ЗВУК ================= */
+var audioCtx = null;
+function getCtx(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function beep(freq){
+  var ctx = getCtx(), now = ctx.currentTime;
+  var o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'square'; o.frequency.value = freq || 200;
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.exponentialRampToValueAtTime(0.1, now + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(now); o.stop(now + 0.3);
+}
+function distortionCurve(amount){
+  var n = 44100, curve = new Float32Array(n), k = amount || 50;
+  for(var i = 0; i < n; i++){
+    var x = i * 2 / n - 1;
+    curve[i] = (3 + k) * x * 20 * Math.PI / 180 / (Math.PI + k * Math.abs(x));
+  }
+  return curve;
+}
+
+/* низкий гул — «оно дышит» */
+function bassBoost(freq, dur){
+  var ctx = getCtx(), now = ctx.currentTime;
+  freq = freq || 38; dur = dur || 2.0;
+  var osc = ctx.createOscillator();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(freq, now);
+  osc.frequency.exponentialRampToValueAtTime(freq * 0.6, now + dur);
+  var lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
+  lfo.frequency.value = 4; lfoGain.gain.value = 10;
+  lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+  var shaper = ctx.createWaveShaper();
+  shaper.curve = distortionCurve(80); shaper.oversample = '4x';
+  var filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass'; filter.frequency.value = 220; filter.Q.value = 4;
+  var gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.18, now + 0.05);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  osc.connect(shaper); shaper.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+  lfo.start(now); lfo.stop(now + dur);
+  osc.start(now); osc.stop(now + dur);
+}
+
+/* шёпот — фильтрованный шум */
+function whisperSound(){
+  var ctx = getCtx(), now = ctx.currentTime, dur = 2.2;
+  var buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+  var data = buf.getChannelData(0);
+  for(var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  var src = ctx.createBufferSource(); src.buffer = buf;
+  var filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass'; filter.frequency.value = 1100; filter.Q.value = 9;
+  var g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.linearRampToValueAtTime(0.055, now + 0.3);
+  g.gain.linearRampToValueAtTime(0.04, now + 1.4);
+  g.gain.linearRampToValueAtTime(0.0001, now + dur);
+  src.connect(filter); filter.connect(g); g.connect(ctx.destination);
+  src.start(now); src.stop(now + dur);
+}
+
+/* сердцебиение */
+function heartbeat(){
+  var ctx = getCtx(), now = ctx.currentTime;
+  function thump(t, vol){
+    var o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(65, t);
+    o.frequency.exponentialRampToValueAtTime(28, t + 0.18);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 0.25);
+  }
+  thump(now, 0.11);
+  thump(now + 0.18, 0.08);
+}
+
+/* ================= ВИЗУАЛ ================= */
+function spawnSweet(count){
+  count = (count == null) ? 1 : count;
+  var BATCH = 30;
+  var done = 0;
+  function step(){
+    var to = Math.min(done + BATCH, count);
+    for(var i = done; i < to; i++){
+      var d = document.createElement('div');
+      d.className = 'sweet';
+      d.textContent = sweets[Math.floor(Math.random()*sweets.length)];
+      d.style.left = (Math.random()*96) + 'vw';
+      var dur = 5 + Math.random()*5;
+      d.style.animationDuration = dur + 's';
+      document.body.appendChild(d);
+      (function(el, ms){ setTimeout(function(){ el.remove(); }, ms); })(d, dur*1000 + 200);
+    }
+    done = to;
+    if(done < count) requestAnimationFrame(step);
+  }
+  step();
+}
+
+function splat(x, y, ch){
+  var s = document.createElement('div');
+  s.className = 'splat'; s.textContent = ch || '🩸';
+  s.style.left = (x-22) + 'px'; s.style.top = (y-22) + 'px';
+  document.body.appendChild(s);
+  setTimeout(function(){ s.remove(); }, 1000);
+}
+
+function confetti(n){
+  for(var i = 0; i < (n||24); i++){
+    (function(){
+      var c = document.createElement('div');
+      c.className = 'conf';
+      c.textContent = sweets[Math.floor(Math.random()*sweets.length)];
+      var x = window.innerWidth/2, y = window.innerHeight - 60;
+      c.style.left = x + 'px'; c.style.top = y + 'px';
+      document.body.appendChild(c);
+      var ang = Math.random()*Math.PI*2, v = 60 + Math.random()*180;
+      var vx = Math.cos(ang)*v, vy = -Math.abs(Math.sin(ang))*v - 100;
+      var t = 0;
+      var iv = setInterval(function(){
+        t += 0.05; vy += 9;
+        c.style.left = (x + vx*t) + 'px';
+        c.style.top = (y + vy*t) + 'px';
+        c.style.transform = 'rotate(' + (t*300) + 'deg)';
+        if(t > 1.6){ c.remove(); clearInterval(iv); }
+      }, 30);
+    })();
+  }
+}
+
+/* кровь с потолка */
+function spawnBlood(){
+  var b = document.createElement('div');
+  b.className = 'blood';
+  b.style.left = (Math.random()*100) + 'vw';
+  b.style.width = (2 + Math.random()*7) + 'px';
+  b.style.height = (30 + Math.random()*90) + 'px';
+  document.body.appendChild(b);
+  setTimeout(function(){ b.remove(); }, 5000);
+}
+
+/* глаз в случайном месте */
+function spawnEye(){
+  var e = document.createElement('div');
+  e.className = 'eye';
+  e.textContent = '👁️';
+  e.style.left = (Math.random()*88) + 'vw';
+  e.style.top = (Math.random()*85) + 'vh';
+  document.body.appendChild(e);
+  setTimeout(function(){ e.remove(); }, 3200);
+}
+
+/* шёпот на экране */
+function whisper(){
+  var w = document.createElement('div');
+  w.className = 'whisper';
+  w.textContent = whisperWords[Math.floor(Math.random()*whisperWords.length)];
+  w.style.left = (Math.random()*70 + 5) + 'vw';
+  w.style.top = (Math.random()*70 + 10) + 'vh';
+  document.body.appendChild(w);
+  setTimeout(function(){ w.remove(); }, 3200);
+  whisperSound();
+}
+
+/* вспышка */
+function flash(){
+  var f = document.createElement('div');
+  f.className = 'flash';
+  document.body.appendChild(f);
+  setTimeout(function(){ f.remove(); }, 200);
+}
+
+/* красная линия глитча */
+function glitchLine(){
+  var g = document.createElement('div');
+  g.className = 'glitchline';
+  document.body.appendChild(g);
+  setTimeout(function(){ g.remove(); }, 300);
+}
+
+/* тряска */
+function shake(){
+  document.body.classList.add('shake');
+  setTimeout(function(){ document.body.classList.remove('shake'); }, 400);
+}
+
+/* глитч заголовка */
+function glitchTitle(){
+  var t = document.getElementById('title');
+  var orig = t.dataset.orig;
+  var chars = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ0123456789#@!$%⸸⛧';
+  var g = '';
+  for(var i = 0; i < orig.length; i++){
+    g += Math.random() < 0.35 ? chars[Math.floor(Math.random()*chars.length)] : orig[i];
+  }
+  t.textContent = g;
+  t.style.color = '#ff0000';
+  setTimeout(function(){
+    t.textContent = orig;
+    t.style.color = '';
+  }, 180);
+}
+
+/* ================= СЛУШАТЕЛИ ================= */
+document.addEventListener('click', function(e){
+  if(e.target.closest('#unicorn') || e.target.closest('#overlay')) return;
+  splat(e.clientX, e.clientY, '🩸');
+  if(Math.random() < 0.08) whisper();
+});
+
+document.getElementById('unicorn').addEventListener('click', function(e){
+  confetti(200);
+  beep(180);
+  bassBoost(38, 2.2);
+  heartbeat();
+  flash();
+  shake();
+  whisper();
+  toast('🦄 ОНО ПРОСНУЛОСЬ');
+  var u = e.target;
+  u.style.transition = 'transform .3s, filter .3s';
+  u.style.transform = 'scale(1.6) rotate(360deg)';
+  u.style.filter = 'drop-shadow(0 0 30px #f00) grayscale(0) contrast(2)';
+  setTimeout(function(){
+    u.style.transform = '';
+    u.style.filter = '';
+  }, 500);
+  // иногда единорог становится чем-то другим
+  if(Math.random() < 0.35){
+    var orig = u.textContent;
+    u.textContent = ['👁️','💀','🕷️','🩸','🦴'][Math.floor(Math.random()*5)];
+    setTimeout(function(){ u.textContent = orig; }, 1500);
+  }
+});
+
+document.getElementById('overlay').addEventListener('click', function(e){
+  if(e.target === this) closeForm();
+});
+
+var toastT = null;
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+}
+
+function resetDb(){
+  if(!confirm('Вернуть демо-данные? Твои изменения исчезнут. Оно не забудет.')) return;
+  db = seed(); save(db); renderDb();
+  toast('♻️ Данные восстановлены. Оно недовольно');
+  flash(); shake();
+}
+
+/* ================= ЗАПУСК КОШМАРА ================= */
+renderDb();
+
+// лёгкий дождик из символов
+setInterval(function(){ spawnSweet(1); }, 900);
+for(var i = 0; i < 6; i++) setTimeout(function(){ spawnSweet(1); }, i*150);
+
+// случайные цитаты
+setInterval(function(){
+  document.getElementById('quote').textContent = quotes[Math.floor(Math.random()*quotes.length)];
+}, 5000);
+
+// кровь с потолка
+setInterval(function(){ if(Math.random() < 0.4) spawnBlood(); }, 2500);
+
+// шёпот
+setInterval(function(){ if(Math.random() < 0.3) whisper(); }, 9000);
+
+// глаза
+setInterval(function(){ if(Math.random() < 0.25) spawnEye(); }, 6000);
+
+// вспышки
+setInterval(function(){ if(Math.random() < 0.15){ flash(); shake(); } }, 14000);
+
+// глитч заголовка
+setInterval(function(){ if(Math.random() < 0.3) glitchTitle(); }, 7000);
+
+// красные линии
+setInterval(function(){ if(Math.random() < 0.2) glitchLine(); }, 4000);
+
+// сердцебиение (тихо, постоянно)
+setInterval(function(){ if(Math.random() < 0.6) heartbeat(); }, 1400);
+
+// первый скример через 8 секунд после загрузки
+setTimeout(function(){
+  flash(); shake(); bassBoost(30, 2.5); whisper();
+  toast('⸸ ОНО ЗДЕСЬ');
+}, 8000);
+
+// при вводе текста в поля — эхо
+document.addEventListener('input', function(){
+  if(Math.random() < 0.02) beep(120 + Math.random()*200);
+});
+</script>
+</body>
+</html>
